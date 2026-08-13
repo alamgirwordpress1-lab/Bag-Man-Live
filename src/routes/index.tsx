@@ -9,17 +9,19 @@ import {
   MapPin,
   Phone,
   MessageCircle,
-  CheckCircle2,
+  Recycle,
+  Quote,
+  ChevronDown,
 } from "lucide-react";
 
 import hero from "@/assets/hero.jpg";
+import logo from "@/assets/logo.png";
 import topsoil from "@/assets/topsoil.jpg";
 import stone from "@/assets/stone.jpg";
 import ballast from "@/assets/ballast.jpg";
 import sand from "@/assets/sand.jpg";
 import mot from "@/assets/mot.jpg";
 import bark from "@/assets/bark.jpg";
-import waste from "@/assets/waste.jpg";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -60,6 +62,8 @@ export const Route = createFileRoute("/")({
 
 const PHONE = "07730 196907";
 const TEL = "tel:+447730196907";
+const WHATSAPP = "https://wa.me/447730196907";
+const FACEBOOK = "https://www.facebook.com/profile.php?id=61593222207336";
 
 const usps = [
   { icon: Truck, title: "Same day delivery", copy: "Order today, get it today" },
@@ -153,6 +157,16 @@ const faqs = [
   },
 ];
 
+function Logo({ className = "size-14" }: { className?: string }) {
+  return (
+    <span
+      className={`flex ${className} shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-border bg-secondary`}
+    >
+      <img src={logo} alt="The Bulk Bag Man logo" width={816} height={816} className="size-full object-contain p-1" />
+    </span>
+  );
+}
+
 function Index() {
   const [sent, setSent] = useState(false);
 
@@ -162,17 +176,15 @@ function Index() {
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
         <div className="container-page flex items-center justify-between gap-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-full bg-primary font-display text-lg text-primary-foreground">
-              BB
-            </div>
+            <Logo className="size-14" />
             <div>
-              <p className="font-display text-lg leading-none">The Bulk Bag Man</p>
-              <p className="mt-1 text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
+              <p className="font-display text-xl leading-none">The Bulk Bag Man</p>
+              <p className="mt-1.5 text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
                 Building aggregates · East Tilbury
               </p>
             </div>
           </div>
-          <a href={TEL} className="btn-primary text-sm">
+          <a href={TEL} className="btn-primary text-base">
             <Phone className="size-4" /> {PHONE}
           </a>
         </div>
@@ -187,12 +199,12 @@ function Index() {
           height={1000}
           className="absolute inset-0 -z-10 size-full object-cover"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/85 to-background/20" />
-        <div className="container-page py-24 md:py-32">
-          <span className="inline-block bg-primary px-3 py-1 font-display text-sm text-primary-foreground">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/85 to-background/10" />
+        <div className="container-page py-28">
+          <span className="inline-block bg-primary px-3 py-1.5 font-display text-sm text-primary-foreground">
             20 years · family run business
           </span>
-          <h1 className="mt-5 max-w-3xl text-5xl leading-[0.95] md:text-7xl">
+          <h1 className="mt-5 max-w-2xl text-6xl leading-[0.92] uppercase md:text-7xl">
             Aggregates <span className="text-primary">delivered today</span> across East Tilbury
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground">
@@ -200,11 +212,11 @@ function Index() {
             drive. We'll also take your muck away. Free delivery within 10 miles.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#quote" className="btn-primary">
+            <a href="#quote" className="btn-primary text-lg">
               Get a free quote
             </a>
-            <a href={TEL} className="btn-outline">
-              <Phone className="size-4" /> Call now
+            <a href={TEL} className="btn-outline text-lg">
+              <Phone className="size-5" /> Call now
             </a>
           </div>
           <p className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
@@ -220,8 +232,8 @@ function Index() {
           {usps.map(({ icon: Icon, title, copy }) => (
             <div key={title}>
               <Icon className="mx-auto size-7 text-primary" />
-              <h3 className="mt-3 text-base">{title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{copy}</p>
+              <h3 className="mt-3 font-display text-base">{title}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">{copy}</p>
             </div>
           ))}
         </div>
@@ -229,29 +241,27 @@ function Index() {
 
       {/* Offer */}
       <section className="bg-primary text-primary-foreground">
-        <div className="container-page grid items-center gap-6 py-10 md:grid-cols-3">
+        <div className="container-page grid items-center gap-6 py-10 md:grid-cols-[auto_1fr_auto]">
           <div>
             <p className="font-display text-5xl leading-none">10% OFF</p>
-            <p className="font-display text-lg">All orders over £100</p>
+            <p className="font-display text-xl">All orders over £100</p>
           </div>
-          <p className="font-medium">
+          <p className="max-w-md font-medium md:mx-8">
             Spend over £100 and get 10% off your order — quote "WEB10" when you call or message us.
           </p>
-          <div className="md:text-right">
-            <a
-              href="#quote"
-              className="inline-flex items-center justify-center rounded-[var(--radius)] bg-background px-6 py-4 font-display text-foreground uppercase"
-            >
-              Claim the discount
-            </a>
-          </div>
+          <a
+            href="#quote"
+            className="inline-flex items-center justify-center rounded-[var(--radius)] bg-background px-7 py-4 font-display text-lg text-foreground"
+          >
+            Claim the discount
+          </a>
         </div>
       </section>
 
       {/* Products */}
       <section className="container-page py-20">
-        <h2 className="text-4xl md:text-5xl">We supply &amp; deliver</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
+        <h2 className="text-4xl uppercase md:text-5xl">We supply &amp; deliver</h2>
+        <p className="mt-3 max-w-xl text-muted-foreground">
           Perfect for driveways, patios, landscaping, garden projects and any DIY job. Typical
           orders £50–£150.
         </p>
@@ -267,10 +277,10 @@ function Index() {
                 width={800}
                 height={800}
                 loading="lazy"
-                className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="p-5">
-                <h3 className="text-xl">{p.name}</h3>
+                <h3 className="font-display text-xl uppercase">{p.name}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{p.copy}</p>
               </div>
             </article>
@@ -278,107 +288,98 @@ function Index() {
         </div>
       </section>
 
-      {/* Muck away */}
+      {/* Muck away + how it works */}
       <section className="border-y border-border bg-[var(--surface)]">
-        <div className="container-page grid items-center gap-10 py-20 md:grid-cols-2">
+        <div className="container-page grid gap-14 py-20 md:grid-cols-2">
           <div>
-            <h2 className="text-4xl md:text-5xl">We take waste away too</h2>
-            <p className="mt-4 text-muted-foreground">
+            <Recycle className="size-9 text-primary" />
+            <h2 className="mt-5 text-4xl uppercase">We take waste away too</h2>
+            <p className="mt-4 max-w-lg text-muted-foreground">
               Soil, mud, stone, brick, rubble and more. Drop your new aggregate off and clear the
               old mess in one visit — one price, one trip, no skip permit.
             </p>
-            <a href="#quote" className="btn-primary mt-8">
-              Book a muck away
-            </a>
           </div>
-          <img
-            src={waste}
-            alt="Bulk bags of soil and rubble loaded for muck away"
-            width={1200}
-            height={900}
-            loading="lazy"
-            className="rounded-[var(--radius)] border border-border object-cover"
-          />
+          <div>
+            <h2 className="text-3xl uppercase">How it works</h2>
+            <ol className="mt-6 space-y-4">
+              {steps.map((s, i) => (
+                <li key={s} className="flex items-start gap-4">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius)] bg-primary font-display text-primary-foreground">
+                    {i + 1}
+                  </span>
+                  <p className="text-muted-foreground">{s}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
-      </section>
-
-      {/* How it works */}
-      <section className="container-page py-20">
-        <h2 className="text-4xl md:text-5xl">How it works</h2>
-        <ol className="mt-10 grid gap-6 md:grid-cols-3">
-          {steps.map((s, i) => (
-            <li key={s} className="rounded-[var(--radius)] border border-border bg-card p-6">
-              <span className="flex size-10 items-center justify-center rounded-full bg-primary font-display text-lg text-primary-foreground">
-                {i + 1}
-              </span>
-              <p className="mt-4 text-muted-foreground">{s}</p>
-            </li>
-          ))}
-        </ol>
       </section>
 
       {/* Reviews */}
-      <section className="border-y border-border bg-[var(--surface)]">
-        <div className="container-page py-20">
-          <h2 className="text-4xl md:text-5xl">What our customers say</h2>
-          <p className="mt-3 text-muted-foreground">
+      <section className="container-page py-20">
+        <h2 className="text-4xl uppercase md:text-5xl">What our customers say</h2>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+          <p className="text-muted-foreground">
             Twenty years of driveways, patios and garden projects across South Essex.
           </p>
-          <p className="mt-4 flex items-center gap-2 font-display text-primary">
+          <p className="flex items-center gap-1 font-display">
             {[0, 1, 2, 3, 4].map((i) => (
-              <Star key={i} className="size-5 fill-current" />
+              <Star key={i} className="size-5 fill-primary text-primary" />
             ))}
-            <span className="text-foreground">5.0 from local customers</span>
+            <span className="ml-2">5.0 from local customers</span>
           </p>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {reviews.map((r) => (
-              <figure key={r.name} className="rounded-[var(--radius)] border border-border bg-card p-6">
-                <blockquote className="text-muted-foreground">“{r.quote}”</blockquote>
-                <figcaption className="mt-4 font-display">
-                  {r.name} <span className="text-muted-foreground">· {r.place}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-          <a
-            href="https://www.facebook.com/profile.php?id=61593222207336"
-            target="_blank"
-            rel="noreferrer"
-            className="btn-outline mt-10"
-          >
-            Read more reviews on Facebook
-          </a>
         </div>
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          {reviews.map((r) => (
+            <figure key={r.name} className="rounded-[var(--radius)] border border-border bg-card p-6">
+              <Quote className="size-6 fill-primary text-primary" />
+              <blockquote className="mt-4 text-muted-foreground">“{r.quote}”</blockquote>
+              <figcaption className="mt-4 font-display">
+                {r.name} <span className="text-sm text-muted-foreground">· {r.place}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <a href={FACEBOOK} target="_blank" rel="noreferrer" className="btn-outline mt-10">
+          Read more reviews on Facebook
+        </a>
       </section>
 
       {/* Areas */}
-      <section className="container-page py-20">
-        <h2 className="text-4xl md:text-5xl">Areas we cover</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Free delivery within 10 miles of East Tilbury. Not on the list? Give us a ring — we travel
-          further for larger orders.
-        </p>
-        <ul className="mt-8 flex flex-wrap gap-3">
-          {areas.map((a) => (
-            <li
-              key={a}
-              className="flex items-center gap-2 rounded-[var(--radius)] border border-border bg-card px-4 py-2 text-sm"
-            >
-              <CheckCircle2 className="size-4 text-primary" /> {a}
-            </li>
-          ))}
-        </ul>
+      <section className="border-y border-border bg-[var(--surface)]">
+        <div className="container-page py-20">
+          <MapPin className="size-9 text-primary" />
+          <h2 className="mt-5 text-4xl uppercase md:text-5xl">Areas we cover</h2>
+          <p className="mt-3 max-w-lg text-muted-foreground">
+            Free delivery within 10 miles of East Tilbury. Not on the list? Give us a ring — we
+            travel further for larger orders.
+          </p>
+          <ul className="mt-8 flex flex-wrap gap-3">
+            {areas.map((a) => (
+              <li
+                key={a}
+                className="rounded-[var(--radius)] border border-border bg-card px-4 py-2 text-sm"
+              >
+                {a}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {/* FAQ */}
-      <section className="border-y border-border bg-[var(--surface)]">
-        <div className="container-page py-20">
-          <h2 className="text-4xl md:text-5xl">Frequently asked questions</h2>
-          <div className="mt-10 divide-y divide-border border-y border-border">
+      <section className="container-page py-20">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="text-4xl uppercase md:text-5xl">Frequently asked questions</h2>
+          <div className="mt-10 space-y-3">
             {faqs.map((f) => (
-              <details key={f.q} className="group py-5">
-                <summary className="cursor-pointer list-none font-display text-lg group-open:text-primary">
+              <details
+                key={f.q}
+                className="group rounded-[var(--radius)] border border-border bg-card px-6 py-4"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg">
                   {f.q}
+                  <ChevronDown className="size-5 shrink-0 text-primary transition-transform group-open:rotate-180" />
                 </summary>
                 <p className="mt-3 text-muted-foreground">{f.a}</p>
               </details>
@@ -388,68 +389,62 @@ function Index() {
       </section>
 
       {/* Quote form */}
-      <section id="quote" className="container-page py-20">
-        <div className="grid gap-10 md:grid-cols-2">
-          <div>
-            <h2 className="text-4xl md:text-5xl">Get your free quote</h2>
-            <p className="mt-4 text-muted-foreground">
-              Fill this in and we'll call you back within the hour. Prefer to talk now? Call{" "}
-              <a href={TEL} className="text-primary underline">
-                {PHONE}
-              </a>
-              .
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href={TEL} className="btn-primary">
-                <Phone className="size-4" /> Call now
-              </a>
-              <a href="https://wa.me/447730196907" className="btn-outline">
-                <MessageCircle className="size-4" /> WhatsApp
-              </a>
-            </div>
-          </div>
+      <section id="quote" className="pb-20">
+        <div className="container-page mx-auto max-w-3xl">
+          <h2 className="text-4xl uppercase md:text-5xl">Get your free quote</h2>
+          <p className="mt-3 text-muted-foreground">
+            Fill this in and we'll call you back within the hour. Prefer to talk now? Call{" "}
+            <a href={TEL} className="text-primary underline">
+              {PHONE}
+            </a>
+            .
+          </p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
               setSent(true);
             }}
-            className="space-y-4 rounded-[var(--radius)] border border-border bg-card p-6"
+            className="mt-8 rounded-[var(--radius)] border border-border bg-card p-6"
           >
-            {[
-              { id: "name", label: "Your name", type: "text" },
-              { id: "phone", label: "Phone number", type: "tel" },
-              { id: "email", label: "Email address", type: "email" },
-              { id: "address", label: "Address / postcode", type: "text" },
-            ].map((f) => (
-              <div key={f.id}>
-                <label htmlFor={f.id} className="text-sm text-muted-foreground">
-                  {f.label}
-                </label>
-                <input
-                  id={f.id}
-                  name={f.id}
-                  type={f.type}
-                  required={f.id !== "email"}
-                  className="mt-1 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2.5 outline-none focus:border-primary"
-                />
-              </div>
-            ))}
-            <div>
-              <label htmlFor="message" className="text-sm text-muted-foreground">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[
+                { id: "name", label: "Your name", type: "text", ph: "John Smith" },
+                { id: "phone", label: "Phone number", type: "tel", ph: "07..." },
+                { id: "email", label: "Email address", type: "email", ph: "you@email.com" },
+                { id: "address", label: "Address / postcode", type: "text", ph: "RM18 8..." },
+              ].map((f) => (
+                <div key={f.id}>
+                  <label htmlFor={f.id} className="font-display text-sm">
+                    {f.label}
+                  </label>
+                  <input
+                    id={f.id}
+                    name={f.id}
+                    type={f.type}
+                    placeholder={f.ph}
+                    required={f.id !== "email"}
+                    className="mt-1.5 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2.5 outline-none placeholder:text-muted-foreground focus:border-primary"
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="mt-4">
+              <label htmlFor="message" className="font-display text-sm">
                 What do you need delivered or taken away?
               </label>
               <textarea
                 id="message"
                 name="message"
                 rows={4}
-                className="mt-1 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2.5 outline-none focus:border-primary"
+                placeholder="e.g. 2 bulk bags of MOT Type 1 and take away 1 bag of soil"
+                className="mt-1.5 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2.5 outline-none placeholder:text-muted-foreground focus:border-primary"
               />
             </div>
-            <button type="submit" className="btn-primary w-full">
-              Send my enquiry
+            <button type="submit" className="btn-primary mt-5 w-full text-lg">
+              <MessageCircle className="size-5" /> Send my enquiry
             </button>
             {sent && (
-              <p className="text-sm text-primary">
+              <p className="mt-3 text-sm text-primary">
                 Thanks — we've got your details and will call you back within the hour.
               </p>
             )}
@@ -457,10 +452,31 @@ function Index() {
         </div>
       </section>
 
+      {/* Footer */}
       <footer className="border-t border-border bg-[var(--surface)]">
-        <div className="container-page flex flex-wrap items-center justify-between gap-4 py-8 text-sm text-muted-foreground">
-          <p className="font-display text-foreground">The Bulk Bag Man · East Tilbury</p>
-          <p>© {new Date().getFullYear()} The Bulk Bag Man. All rights reserved.</p>
+        <div className="container-page flex flex-col items-center gap-4 py-14 text-center">
+          <Logo className="size-20" />
+          <p className="font-display text-2xl">The Bulk Bag Man · Building Aggregates</p>
+          <p className="text-sm text-muted-foreground">
+            Delivering across East Tilbury &amp; 10 mile radius · 20 years family run · Friendly,
+            reliable service
+          </p>
+          <div className="mt-2 flex flex-wrap justify-center gap-3">
+            <a href={TEL} className="btn-primary">
+              <Phone className="size-4" /> {PHONE}
+            </a>
+            <a href={WHATSAPP} className="btn-outline">
+              <MessageCircle className="size-4" /> WhatsApp
+            </a>
+            <a
+              href={FACEBOOK}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center rounded-[var(--radius)] border border-border px-6 py-3 font-display"
+            >
+              Find us on Facebook
+            </a>
+          </div>
         </div>
       </footer>
     </div>
