@@ -1,9 +1,5 @@
 # Quick Delivery Now
 
-https://quick-stone-quick-delivery.lovable.app/
-
-i need this website as smae to same
-
 This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://speedy-snap-share.lovable.app
