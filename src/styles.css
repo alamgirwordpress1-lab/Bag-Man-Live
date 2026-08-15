@@ -18,6 +18,21 @@
  * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
 
+html {
+  scroll-behavior: smooth;
+}
+
+/* sticky header */
+[id] {
+  scroll-margin-top: 6rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -146,7 +161,11 @@
     font-family: var(--font-body);
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: 0.01em;
@@ -172,7 +191,9 @@
   font-weight: 700;
   padding: 0.9rem 1.6rem;
   border-radius: var(--radius);
-  transition: filter 0.2s ease, transform 0.2s ease;
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease;
 }
 
 @utility btn-outline {
@@ -187,5 +208,7 @@
   font-weight: 700;
   padding: 0.8rem 1.6rem;
   border-radius: var(--radius);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }

@@ -1,5 +1,19 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  getAllPosts,
+  getHomePage,
+  resolveAcfImage,
+  getSiteSettings,
+  getAllSupplies,
+  getMenu,
+} from "@/lib/wordpress";
+import { QuoteForm } from "@/components/quote-form";
+import type { StaticImageData } from "next/image";
+import { SiteNav } from "@/components/site-nav";
+import { MobileNav } from "@/components/mobile-rightnav";
+
 import {
   Truck,
   PoundSterling,
@@ -22,43 +36,6 @@ import ballast from "@/assets/ballast.jpg";
 import sand from "@/assets/sand.jpg";
 import mot from "@/assets/mot.jpg";
 import bark from "@/assets/bark.jpg";
-
-export const Route = createFileRoute("/")({
-  component: Index,
-  head: () => ({
-    meta: [
-      { title: "Aggregates Delivered Today — East Tilbury | The Bulk Bag Man" },
-      {
-        name: "description",
-        content:
-          "Soil, stone, ballast, sharp sand, MOT Type 1 and bark delivered same day across East Tilbury. Free delivery within 10 miles, muck away available.",
-      },
-      { property: "og:title", content: "Aggregates Delivered Today — East Tilbury" },
-      {
-        property: "og:description",
-        content:
-          "Same day bulk bag aggregate delivery and muck away across East Tilbury and South Essex. Free delivery within 10 miles.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "/" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "/" }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "LocalBusiness",
-          name: "The Bulk Bag Man",
-          telephone: "+447730196907",
-          areaServed: "East Tilbury, Essex",
-          description: "Building aggregates delivered and muck away across East Tilbury.",
-        }),
-      },
-    ],
-  }),
-});
 
 const PHONE = "07730 196907";
 const TEL = "tel:+447730196907";
@@ -157,26 +134,85 @@ const faqs = [
   },
 ];
 
-function Logo({ className = "size-14" }: { className?: string }) {
+function Logo({
+  className = "size-14",
+  src = logo,
+  alt = "The Bulk Bag Man logo",
+}: {
+  className?: string;
+  src?: string | StaticImageData;
+  alt?: string;
+}) {
   return (
     <span
       className={`flex ${className} shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-border bg-secondary`}
     >
-      <img src={logo} alt="The Bulk Bag Man logo" width={816} height={816} className="size-full object-contain p-1" />
+      <Image
+        src={src}
+        alt={alt}
+        width={816}
+        height={816}
+        className="size-full object-contain p-1"
+      />
     </span>
   );
 }
 
-function Index() {
-  const [sent, setSent] = useState(false);
+async function Index() {
+  const posts = await getAllPosts();
+  const home = await getHomePage();
+  const site = await getSiteSettings();
+  const supplies = await getAllSupplies();
+  const menu = await getMenu("primary");
+
+  if (!home) {
+    notFound();
+  }
+
+  const siteLogo = site?.logo || null;
+  const content = {
+    phone: site?.phone || PHONE,
+    tel: `tel:${(site?.phone || PHONE).replace(/\s/g, "")}`,
+    whatsapp: site?.whatsapp || WHATSAPP,
+    facebook: site?.facebook || FACEBOOK,
+    hours: site?.hours || "East Tilbury & 10 mile radius · Replies within 1 hour",
+    footerNote: site?.footer_note || "Delivering across East Tilbury & 10 mile radius",
+  };
+
+  const heroImage = await resolveAcfImage(home.acf.hero_banner_image);
+  // const featured = home._embedded?.["wp:featuredmedia"]?.[0];
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {/* Detauld Home Page content */}
+      {/* <h1 dangerouslySetInnerHTML={{ __html: home.title.rendered }} /> */}
+
+      {/* Featured image — না থাকলে local hero.jpg fallback */}
+      {/* <Image
+        src={featured ? featured.source_url : hero}
+        alt={featured ? featured.alt_text : "Tipper lorry delivering aggregates"}
+        width={1600}
+        height={1000}
+        className="absolute inset-0 -z-10 size-full object-cover"
+      />
+      {home.content.rendered && (
+        <div
+          className="prose prose-lg max-w-none"
+          dangerouslySetInnerHTML={{ __html: home.content.rendered }}
+        />
+      )} */}
+
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
         <div className="container-page flex items-center justify-between gap-4 py-3">
           <div className="flex items-center gap-3">
-            <Logo className="size-14" />
+            {/* <Logo className="size-14" /> */}
+            <Logo
+              className="size-14"
+              src={siteLogo ? siteLogo.url : logo}
+              alt={siteLogo?.alt || "The Bulk Bag Man logo"}
+            />
+
             <div>
               <p className="font-display text-xl leading-none">The Bulk Bag Man</p>
               <p className="mt-1.5 text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
@@ -184,44 +220,55 @@ function Index() {
               </p>
             </div>
           </div>
-          <a href={TEL} className="btn-primary text-base">
+
+          {/* <a href={TEL} className="btn-primary text-base">
             <Phone className="size-4" /> {PHONE}
-          </a>
+          </a> */}
+
+          {/* Header Nav */}
+          <div className="flex items-center gap-6 lg:gap-[100px]">
+            <SiteNav items={menu?.items ?? []} className="hidden items-center gap-6 md:flex" />
+
+            <a href={content.tel} className="hidden btn-primary text-base md:inline-flex">
+              <Phone className="size-4" /> {content.phone}
+            </a>
+
+            <MobileNav items={menu?.items ?? []} phone={content.phone} tel={content.tel} />
+          </div>
         </div>
       </header>
 
-      {/* Hero */}
+      {/* Hero — content from WordPress ACF */}
       <section className="relative isolate overflow-hidden">
-        <img
-          src={hero}
-          alt="Tipper lorry delivering sand and gravel to a home driveway"
+        <Image
+          src={heroImage?.url ?? hero}
+          alt={heroImage?.alt || "Tipper lorry delivering sand and gravel to a home driveway"}
           width={1600}
           height={1000}
           className="absolute inset-0 -z-10 size-full object-cover"
         />
+
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/85 to-background/10" />
         <div className="container-page py-28">
           <span className="inline-block bg-primary px-3 py-1.5 font-display text-sm text-primary-foreground">
-            20 years · family run business
+            {home.acf.intro_heading}
           </span>
-          <h1 className="mt-5 max-w-2xl text-6xl leading-[0.92] uppercase md:text-7xl">
-            Aggregates <span className="text-primary">delivered today</span> across East Tilbury
+          <h1 className="mt-5 max-w-3xl text-6xl leading-[0.92] uppercase md:text-7xl">
+            {home.acf.heading_top_text}
+            <span className="text-primary block">{home.acf.heading_middle_mark_text}</span>
+            {home.acf.heading_down_text}
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-            Soil, stone, ballast, MOT sub base, sand, concrete and bark — dropped straight on your
-            drive. We'll also take your muck away. Free delivery within 10 miles.
-          </p>
+          <p className="mt-6 max-w-xl text-lg text-muted-foreground">{home.acf.description}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#quote" className="btn-primary text-lg">
-              Get a free quote
+              {home.bbm?.hero_cta_text}
             </a>
-            <a href={TEL} className="btn-outline text-lg">
-              <Phone className="size-5" /> Call now
+            <a href={`tel:${home.bbm?.phone_number || PHONE}`} className="btn-outline text-lg">
+              <Phone className="size-5" /> {home.bbm?.phone_number || PHONE}
             </a>
           </div>
           <p className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
-            <MapPin className="size-4 text-primary" /> East Tilbury &amp; 10 mile radius · Replies
-            within 1 hour
+            <MapPin className="size-4 text-primary" /> {content.hours}
           </p>
         </div>
       </section>
@@ -259,19 +306,19 @@ function Index() {
       </section>
 
       {/* Products */}
-      <section className="container-page py-20">
+      <section id="supplies" className="container-page py-20">
         <h2 className="text-4xl uppercase md:text-5xl">We supply &amp; deliver</h2>
         <p className="mt-3 max-w-xl text-muted-foreground">
           Perfect for driveways, patios, landscaping, garden projects and any DIY job. Typical
           orders £50–£150.
         </p>
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((p) => (
+          {/* {products.map((p) => (
             <article
               key={p.name}
               className="group overflow-hidden rounded-[var(--radius)] border border-border bg-card"
             >
-              <img
+              <Image
                 src={p.img}
                 alt={`${p.name} aggregate`}
                 width={800}
@@ -284,7 +331,40 @@ function Index() {
                 <p className="mt-1 text-sm text-muted-foreground">{p.copy}</p>
               </div>
             </article>
-          ))}
+          ))} */}
+
+          {supplies.map((s) => {
+            const img = s._embedded?.["wp:featuredmedia"]?.[0];
+
+            return (
+              <article
+                key={s.id}
+                className="group overflow-hidden rounded-[var(--radius)] border border-border bg-card"
+              >
+                {img && (
+                  <Image
+                    src={img.source_url}
+                    alt={img.alt_text || s.title.rendered}
+                    width={800}
+                    height={800}
+                    loading="lazy"
+                    unoptimized
+                    className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                )}
+                <div className="p-5">
+                  <h3
+                    className="font-display text-xl uppercase"
+                    dangerouslySetInnerHTML={{ __html: s.title.rendered }}
+                  />
+                  <div
+                    className="mt-1 text-sm text-muted-foreground"
+                    dangerouslySetInnerHTML={{ __html: s.excerpt.rendered }}
+                  />
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -316,7 +396,7 @@ function Index() {
       </section>
 
       {/* Reviews */}
-      <section className="container-page py-20">
+      <section id="testimonial" className="container-page py-20">
         <h2 className="text-4xl uppercase md:text-5xl">What our customers say</h2>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
           <p className="text-muted-foreground">
@@ -331,7 +411,10 @@ function Index() {
         </div>
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {reviews.map((r) => (
-            <figure key={r.name} className="rounded-[var(--radius)] border border-border bg-card p-6">
+            <figure
+              key={r.name}
+              className="rounded-[var(--radius)] border border-border bg-card p-6"
+            >
               <Quote className="size-6 fill-primary text-primary" />
               <blockquote className="mt-4 text-muted-foreground">“{r.quote}”</blockquote>
               <figcaption className="mt-4 font-display">
@@ -365,10 +448,58 @@ function Index() {
             ))}
           </ul>
         </div>
+
+        {/* Blog */}
+        <div className="container-page py-20">
+          <h2 className="text-4xl uppercase md:text-5xl">Our Blog &amp; Posts</h2>
+          <p className="mt-3 max-w-xl text-muted-foreground">
+            Perfect for driveways, patios, landscaping, garden projects and any DIY job. Typical
+            orders £50–£150.
+          </p>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {posts.map((p) => {
+              const featuredImage = p._embedded?.["wp:featuredmedia"]?.[0];
+
+              return (
+                <article
+                  key={p.id}
+                  className="group overflow-hidden rounded-[var(--radius)] border border-border bg-card"
+                >
+                  {featuredImage && (
+                    <div className="relative aspect-video w-full overflow-hidden">
+                      <Image
+                        src={featuredImage.source_url}
+                        alt={featuredImage.alt_text || p.title.rendered}
+                        fill
+                        unoptimized
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
+
+                  <div className="p-5">
+                    <Link href={`./posts/${p.slug}`}>
+                      <h3
+                        className="font-display text-xl uppercase"
+                        dangerouslySetInnerHTML={{
+                          __html: p.title.rendered,
+                        }}
+                      />
+                    </Link>
+                    <div
+                      className="mt-1 text-sm text-muted-foreground"
+                      dangerouslySetInnerHTML={{ __html: p.excerpt.rendered }}
+                    />
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
       {/* FAQ */}
-      <section className="container-page py-20">
+      <section id="faq" className="container-page py-20">
         <div className="mx-auto max-w-3xl">
           <h2 className="text-4xl uppercase md:text-5xl">Frequently asked questions</h2>
           <div className="mt-10 space-y-3">
@@ -388,88 +519,36 @@ function Index() {
         </div>
       </section>
 
-      {/* Quote form */}
-      <section id="quote" className="pb-20">
-        <div className="container-page mx-auto max-w-3xl">
-          <h2 className="text-4xl uppercase md:text-5xl">Get your free quote</h2>
-          <p className="mt-3 text-muted-foreground">
-            Fill this in and we'll call you back within the hour. Prefer to talk now? Call{" "}
-            <a href={TEL} className="text-primary underline">
-              {PHONE}
-            </a>
-            .
-          </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSent(true);
-            }}
-            className="mt-8 rounded-[var(--radius)] border border-border bg-card p-6"
-          >
-            <div className="grid gap-4 sm:grid-cols-2">
-              {[
-                { id: "name", label: "Your name", type: "text", ph: "John Smith" },
-                { id: "phone", label: "Phone number", type: "tel", ph: "07..." },
-                { id: "email", label: "Email address", type: "email", ph: "you@email.com" },
-                { id: "address", label: "Address / postcode", type: "text", ph: "RM18 8..." },
-              ].map((f) => (
-                <div key={f.id}>
-                  <label htmlFor={f.id} className="font-display text-sm">
-                    {f.label}
-                  </label>
-                  <input
-                    id={f.id}
-                    name={f.id}
-                    type={f.type}
-                    placeholder={f.ph}
-                    required={f.id !== "email"}
-                    className="mt-1.5 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2.5 outline-none placeholder:text-muted-foreground focus:border-primary"
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="mt-4">
-              <label htmlFor="message" className="font-display text-sm">
-                What do you need delivered or taken away?
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                rows={4}
-                placeholder="e.g. 2 bulk bags of MOT Type 1 and take away 1 bag of soil"
-                className="mt-1.5 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2.5 outline-none placeholder:text-muted-foreground focus:border-primary"
-              />
-            </div>
-            <button type="submit" className="btn-primary mt-5 w-full text-lg">
-              <MessageCircle className="size-5" /> Send my enquiry
-            </button>
-            {sent && (
-              <p className="mt-3 text-sm text-primary">
-                Thanks — we've got your details and will call you back within the hour.
-              </p>
-            )}
-          </form>
-        </div>
-      </section>
+      {/* Quote form — client component */}
+      <QuoteForm />
 
       {/* Footer */}
       <footer className="border-t border-border bg-[var(--surface)]">
         <div className="container-page flex flex-col items-center gap-4 py-14 text-center">
-          <Logo className="size-20" />
+          <Logo
+            className="size-20"
+            src={siteLogo ? siteLogo.url : logo}
+            alt={siteLogo?.alt || "The Bulk Bag Man logo"}
+          />
           <p className="font-display text-2xl">The Bulk Bag Man · Building Aggregates</p>
-          <p className="text-sm text-muted-foreground">
+
+          {/* <p className="text-sm text-muted-foreground">
             Delivering across East Tilbury &amp; 10 mile radius · 20 years family run · Friendly,
             reliable service
-          </p>
+          </p> */}
+
+          <p className="text-sm text-muted-foreground">{content.footerNote}</p>
+
           <div className="mt-2 flex flex-wrap justify-center gap-3">
-            <a href={TEL} className="btn-primary">
-              <Phone className="size-4" /> {PHONE}
+            <a href={content.tel} className="btn-primary">
+              <Phone className="size-4" /> {content.phone}
             </a>
-            <a href={WHATSAPP} className="btn-outline">
+            <a href={content.whatsapp} className="btn-outline">
               <MessageCircle className="size-4" /> WhatsApp
             </a>
+
             <a
-              href={FACEBOOK}
+              href={content.facebook}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center rounded-[var(--radius)] border border-border px-6 py-3 font-display"
@@ -482,3 +561,5 @@ function Index() {
     </div>
   );
 }
+
+export default Index;
